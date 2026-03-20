@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="בסדר">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>בסדר | B'seder</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --ok-green: #22c55e;
+    --ok-glow: #16a34a;
+    --ok-soft: rgba(34, 197, 94, 0.12);
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --text-muted: #64748b;
+    --text-soft: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --radius: 18px;
+    --font-he: 'Heebo', sans-serif;
+    --font-en: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-he);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body.en { font-family: var(--font-en); direction: ltr; }
+  body.en [dir="rtl"] { direction: ltr; }
+
+  .bg-rings {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(34,197,94,0.06);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: ringPulse 6s ease-in-out infinite;
+  }
+  .ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+  .ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 1s; }
+  .ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 2s; }
+  @keyframes ringPulse {
+    0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 0.08; transform: translate(-50%, -50%) scale(1.05); }
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding: 0 20px 32px;
+    animation: fadeUp 0.35s ease forwards;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px 0;
+    position: relative;
+    z-index: 2;
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--ok-green);
+  }
+  .logo span { color: var(--text-muted); font-weight: 300; font-size: 13px; margin-right: 6px; }
+  body.en .logo span { margin-right: 0; margin-left: 6px; }
+
+  .lang-toggle {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .lang-toggle:active { transform: scale(0.95); }
+
+  /* ===== WELCOME ===== */
+  #screen-welcome {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+    padding-top: 40px;
+  }
+  .welcome-icon {
+    width: 90px; height: 90px;
+    background: var(--ok-soft);
+    border: 2px solid var(--ok-green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    animation: iconFloat 3s ease-in-out infinite;
+  }
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .welcome-title { font-size: 38px; font-weight: 900; color: var(--ok-green); letter-spacing: -1px; line-height: 1; }
+  .welcome-sub { font-size: 16px; color: var(--text-soft); line-height: 1.6; max-width: 280px; }
+  .welcome-btns { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ===== SHARED FORM ===== */
+  .btn-primary {
+    width: 100%;
+    padding: 18px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--ok-green);
+    color: #0a0f1e;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:active { transform: scale(0.97); filter: brightness(0.9); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; filter: none; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 16px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-secondary:active { transform: scale(0.97); background: var(--surface2); }
+  .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  #screen-auth, #screen-profile { gap: 20px; padding-top: 28px; }
+  .auth-switch { font-size: 14px; color: var(--text-muted); text-align: center; }
+  .auth-switch button { background: none; border: none; color: var(--ok-green); font-size: 14px; font-family: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
+
+  .screen-title { font-size: 26px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+  .screen-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label { font-size: 13px; color: var(--text-soft); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-input:focus { border-color: var(--ok-green); }
+  .form-input::placeholder { color: var(--text-muted); }
+
+.username-hint { font-size: 12px; color: var(--text-muted); }
+  .username-hint.valid { color: var(--ok-green); }
+
+  .error-msg { font-size: 13px; color: var(--danger); text-align: center; padding: 4px 0; }
+
+  .back-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: none;
+    color: var(--text-muted); font-size: 15px;
+    cursor: pointer; font-family: inherit;
+    padding: 4px 0;
+    margin-bottom: 4px;
+    align-self: flex-start;
+  }
+  .back-btn:active { color: var(--text); }
+
+  /* ===== HOME ===== */
+  #screen-home { gap: 20px; padding-top: 20px; }
+
+  .user-greeting { font-size: 15px; color: var(--text-muted); }
+  .user-greeting strong { color: var(--text); }
+
+  .user-avatar-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    cursor: pointer;
+    font-size: 18px; font-weight: 700;
+    color: var(--text-soft);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    transition: border-color 0.2s, opacity 0.2s;
+  }
+  .user-avatar-btn:active { border-color: var(--ok-green); opacity: 0.8; }
+
+  /* ===== PHOTO MENU ===== */
+  .photo-menu-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.55);
+    align-items: flex-end;
+  }
+  .photo-menu-overlay.open { display: flex; }
+  .photo-menu-sheet {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px 32px;
+    width: 100%;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .photo-menu-title {
+    font-size: 13px; color: var(--text-muted);
+    text-align: center; padding-bottom: 6px;
+  }
+  .photo-menu-btn {
+    background: var(--surface2); border: none;
+    color: var(--text); font-family: inherit;
+    font-size: 16px; font-weight: 500;
+    padding: 14px; border-radius: 14px;
+    cursor: pointer; width: 100%; text-align: center;
+  }
+  .photo-menu-btn:active { opacity: 0.7; }
+  .photo-menu-btn.danger { color: var(--danger); }
+  .photo-menu-cancel {
+    background: var(--surface2); border: none;
+    color: var(--text-muted); font-family: inherit;
+    font-size: 16px; padding: 14px; border-radius: 14px;
+    cursor: pointer; width: 100%; margin-top: 4px;
+  }
+
+  .ok-button-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: 8px 0;
+  }
+  .ok-btn {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 3px solid var(--ok-green);
+    background: transparent;
+    color: var(--ok-green);
+    font-size: 28px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 0 0 0 rgba(34,197,94,0.2), 0 8px 24px rgba(34,197,94,0.08);
+    transition: transform 0.15s, box-shadow 0.3s, background 0.4s, color 0.4s, border-color 0.4s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .ok-btn.active {
+    background: radial-gradient(circle at 35% 35%, #4ade80, var(--ok-green) 60%, var(--ok-glow));
+    color: #0a0f1e;
+    border-color: transparent;
+    box-shadow: 0 0 0 0 rgba(34,197,94,0.4), 0 20px 60px rgba(34,197,94,0.25);
+  }
+  .ok-btn:active {
+    transform: scale(0.93);
+  }
+  .ok-btn.pressed { animation: okPulse 0.5s ease forwards; }
+  @keyframes okPulse {
+    0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0.7), 0 20px 60px rgba(34,197,94,0.3); }
+    30%  { transform: scale(0.92); }
+    60%  { transform: scale(1.04); box-shadow: 0 0 0 40px rgba(34,197,94,0), 0 20px 60px rgba(34,197,94,0.15); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0.4), 0 20px 60px rgba(34,197,94,0.25); }
+  }
+  .ok-btn-label { font-size: 30px; line-height: 1; }
+  .ok-btn-sub { font-size: 13px; font-weight: 600; opacity: 0.75; }
+
+  .last-seen { font-size: 13px; color: var(--text-muted); text-align: center; }
+  .last-seen strong { color: var(--ok-green); }
+
+  .btn-logout {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .btn-logout:hover { color: var(--danger); border-color: var(--danger); }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .section-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .btn-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .btn-icon:active { transform: scale(0.9); background: var(--surface2); }
+
+  .contacts-list { display: flex; flex-direction: column; gap: 10px; }
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .contact-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+    color: var(--text-soft);
+    flex-shrink: 0;
+    border: 2px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .contact-avatar.safe { border-color: var(--ok-green); color: var(--ok-green); background: var(--ok-soft); }
+  .contact-info { flex: 1; min-width: 0; }
+  .contact-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .contact-time { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .contact-status {
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .contact-status.safe { background: var(--ok-soft); color: var(--ok-green); }
+  .contact-status.unknown { background: rgba(100,116,139,0.15); color: var(--text-muted); }
+
+  .empty-contacts {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+  }
+
+  /* ===== ADD CONTACT ===== */
+  #screen-add { gap: 20px; padding-top: 28px; }
+  .tab-bar {
+    display: flex;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1; padding: 10px;
+    text-align: center;
+    border-radius: 9px;
+    font-size: 14px; font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit; border: none; background: transparent;
+  }
+  .tab.active { background: var(--surface2); color: var(--text); }
+
+  .tab-content { display: none; flex-direction: column; gap: 16px; }
+  .tab-content.active { display: flex; }
+
+  .invite-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+  }
+  .invite-box p { font-size: 14px; color: var(--text-soft); line-height: 1.6; }
+  .invite-link {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    word-break: break-all;
+    width: 100%;
+    text-align: start;
+    min-height: 44px;
+  }
+  .btn-share {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: none;
+    background: #25D366;
+    color: white;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.2s;
+  }
+  .btn-share:active { transform: scale(0.97); }
+
+  .search-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .search-result .contact-avatar { width: 40px; height: 40px; font-size: 16px; }
+  .btn-add-small {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--ok-green);
+    background: var(--ok-soft);
+    color: var(--ok-green);
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-add-small:active { transform: scale(0.95); }
+
+  .btn-remove {
+    background: none; border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    line-height: 1;
+    transition: color 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-remove:active { color: var(--danger); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--ok-green);
+    color: var(--ok-green);
+    padding: 14px 24px;
+    border-radius: 40px;
+    font-size: 14px; font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s;
+    white-space: nowrap;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(34,197,94,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== SPINNER ===== */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(10,15,30,0.3);
+    border-top-color: #0a0f1e;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .btn-secondary .spinner { border-color: rgba(255,255,255,0.2); border-top-color: var(--text-soft); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+</style>
+</head>
+<body>
+
+<div class="bg-rings">
+  <div class="ring"></div>
+  <div class="ring"></div>
+  <div class="ring"></div>
+</div>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo" id="logo-text">בסדר <span>v1.0</span></div>
+    <button class="lang-toggle" onclick="toggleLang()" id="lang-btn">EN</button>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-icon">&#x1F6E1;&#xFE0F;</div>
+    <div>
+      <div class="welcome-title" id="txt-welcome-title">בסדר</div>
+      <div style="font-size:15px; color:var(--text-muted); margin-top:6px;" id="txt-welcome-tagline">תן לאנשים שאוהבים אותך לדעת שאתה בסדר</div>
+    </div>
+    <div class="welcome-sub" id="txt-welcome-sub">לאחר אזעקה, לחץ כפתור אחד. כולם יידעו שאתה בסדר.</div>
+    <div class="welcome-btns">
+      <button class="btn-primary" onclick="openAuth('signup')" id="btn-signup">הרשמה</button>
+      <button class="btn-secondary" onclick="openAuth('login')" id="btn-login">כניסה</button>
+    </div>
+  </div>
+
+  <!-- AUTH (email + password) -->
+  <div class="screen" id="screen-auth">
+    <button class="back-btn" onclick="showScreen('welcome')">&#x2190; <span id="txt-back-auth">חזרה</span></button>
+    <div class="screen-title" id="txt-auth-title">הרשמה</div>
+    <div class="screen-sub" id="txt-auth-sub">דקה אחת, ושקט נפשי לכולם</div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-email">אימייל</label>
+      <input class="form-input" type="email" id="input-email" placeholder="you@example.com" autocomplete="email" inputmode="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-password">סיסמה</label>
+      <input class="form-input" type="password" id="input-password" placeholder="לפחות 6 תווים" autocomplete="current-password">
+    </div>
+    <div class="error-msg" id="auth-error" style="display:none"></div>
+    <button class="btn-primary" id="btn-auth-submit" onclick="handleAuth()">הרשמה</button>
+    <div class="auth-switch"><span id="txt-auth-switch-q">כבר יש לך חשבון?</span> <button onclick="toggleAuthMode()" id="btn-auth-switch">כניסה</button></div>
+  </div>
+
+  <!-- PROFILE (new users) -->
+  <div class="screen" id="screen-profile">
+    <div class="screen-title" id="txt-profile-title">יצירת פרופיל</div>
+    <div class="screen-sub" id="txt-profile-sub">דקה אחת, ושקט נפשי לכולם</div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-name">שם מלא</label>
+      <input class="form-input" type="text" id="input-name" placeholder="ישראל ישראלי" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-username">שם משתמש ייחודי</label>
+      <input class="form-input" type="text" id="input-username" placeholder="israel123" oninput="checkUsername(this)" autocomplete="username">
+      <div class="username-hint" id="username-hint">בין 3-20 תווים, אותיות אנגלית/מספרים/קו תחתון</div>
+    </div>
+    <div class="error-msg" id="profile-error" style="display:none"></div>
+    <button class="btn-primary" id="btn-save-profile" onclick="handleCompleteProfile()">סיום הרשמה &#x2713;</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="screen-home">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="user-avatar-btn" id="user-avatar" onclick="openPhotoMenu()" title="שנה תמונה"></div>
+        <div class="user-greeting" id="greeting-text">שלום, <strong id="greeting-name">...</strong></div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()" id="btn-logout">יציאה</button>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+
+    <div class="ok-button-wrap">
+      <button class="ok-btn" id="ok-btn" onclick="handleReportOK()">
+        <span class="ok-btn-label" id="ok-btn-label">&#x2713;</span>
+        <span class="ok-btn-sub" id="ok-btn-sub">אני בסדר</span>
+      </button>
+      <div class="last-seen" id="last-seen-text">טרם דיווחת</div>
+    </div>
+
+    <div>
+      <div class="section-header">
+        <div class="section-title" id="txt-my-list">רשימת המעקב שלי</div>
+        <button class="btn-add-small" onclick="showScreen('add')" id="btn-add-contact">&#xFF0B; <span id="txt-btn-add-contact">הוסף איש קשר</span></button>
+      </div>
+      <div class="contacts-list" id="contacts-list"></div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="section-header" onclick="toggleFollowers()" style="cursor:pointer;">
+        <div class="section-title" id="txt-followers-title">עוקבים אחריי</div>
+        <span id="followers-chevron" style="color:var(--text-muted);font-size:18px;transition:transform 0.25s;display:inline-block;">&#x25B8;</span>
+      </div>
+      <div class="contacts-list" id="followers-list" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ADD CONTACT -->
+  <div class="screen" id="screen-add">
+    <button class="back-btn" onclick="showScreen('home')">&#x2190; <span id="txt-back2">חזרה</span></button>
+    <div class="screen-title" id="txt-add-title">הוספת איש קשר</div>
+
+    <div class="tab-bar">
+      <button class="tab active" id="tab-invite" onclick="switchTab('invite')" id="tab-btn-invite">שליחת הזמנה</button>
+      <button class="tab" id="tab-search" onclick="switchTab('search')" id="tab-btn-search">חיפוש</button>
+    </div>
+
+    <div class="tab-content active" id="tabcontent-invite">
+      <div class="invite-box">
+        <div style="font-size:36px">&#x1F4E4;</div>
+        <p id="txt-invite-desc">שלח לינק לחבר, בן משפחה, שכן — כל מי שחשוב לך שיידע שאתה בסדר.</p>
+        <div class="invite-link" id="invite-link-display">...</div>
+        <button class="btn-share" onclick="handleShareInvite()" id="btn-whatsapp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          <span id="btn-wa-text">שלח בוואטסאפ</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tabcontent-search">
+      <div class="form-group">
+        <label class="form-label" id="lbl-search">חפש שם משתמש</label>
+        <input class="form-input" type="text" id="search-input" placeholder="@username" oninput="handleSearch(this.value)">
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PHOTO MENU -->
+<div class="photo-menu-overlay" id="photo-menu" onclick="closePhotoMenu(event)">
+  <div class="photo-menu-sheet">
+    <div class="photo-menu-title" id="txt-photo-menu-title">תמונת פרופיל</div>
+    <button class="photo-menu-btn" onclick="openPhotoPicker()" id="btn-photo-change">שנה תמונה</button>
+    <button class="photo-menu-btn danger" id="btn-photo-remove" onclick="handleRemovePhoto()" style="display:none">הסר תמונה</button>
+    <button class="photo-menu-cancel" onclick="closePhotoMenu()" id="btn-photo-cancel">ביטול</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp }           from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut,
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import {
+  getFirestore,
+  doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, query, where, getDocs, onSnapshot,
+  orderBy, serverTimestamp, writeBatch, Timestamp, arrayUnion,
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// =========================================================
+// STEP 1: Replace these values with your Firebase project config
+// Go to Firebase Console > Project Settings > Your apps > SDK setup
+// =========================================================
+const firebaseConfig = {
+  apiKey:            "AIzaSyArYSoV_Htk8VwZcODttuKZYyliVCFhiW0",
+  authDomain:        "bseder-cde76.firebaseapp.com",
+  projectId:         "bseder-cde76",
+  storageBucket:     "bseder-cde76.firebasestorage.app",
+  messagingSenderId: "524621383351",
+  appId:             "1:524621383351:web:a816aa7344bbaa54ce6f32",
+};
+// =========================================================
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+auth.languageCode = 'he';
+
+// ========= STATE =========
+let lang             = 'he';
+let userProfile      = null;   // { uid, displayName, username, lastOK, ... }
+let authMode         = 'signup'; // 'signup' | 'login'
+let contactsUnsub    = null;   // Firestore listener unsubscribe
+let followersUnsub   = null;   // Firestore listener unsubscribe
+let currentInviteUrl = null;   // cached invite URL for the add screen
+let pendingInviteId  = null;   // invite ID from URL path
+
+// Check for /invite/:id in URL on load
+const _pathParts = window.location.pathname.split('/');
+if (_pathParts[1] === 'invite' && _pathParts[2]) {
+  pendingInviteId = _pathParts[2];
+}
+
+// ========= STRINGS =========
+const S = {
+  he: {
+    logo: 'בסדר', langBtn: 'EN',
+    welcomeTitle: 'בסדר',
+    welcomeTagline: 'תן לאנשים שאוהבים אותך לדעת שאתה בסדר',
+    welcomeSub: 'לאחר אזעקה, לחץ כפתור אחד. כולם יידעו שאתה בסדר.',
+    btnSignup: 'הרשמה', btnLogin: 'כניסה',
+    back: 'חזרה',
+    phoneTitle: 'מספר טלפון', phoneSub: 'נשלח קוד אימות ב-SMS',
+    lblPhone: 'מספר טלפון', phonePlaceholder: '+972501234567',
+    btnSendOtp: 'שלח קוד',
+    otpTitle: 'אימות', otpSub: 'הזן את הקוד שנשלח לטלפון',
+    lblOtp: 'קוד אימות (6 ספרות)', btnVerify: 'אימות', btnResend: 'שלח קוד מחדש',
+    profileTitle: 'יצירת פרופיל', profileSub: 'דקה אחת, ושקט נפשי לכולם',
+    lblName: 'שם מלא', namePlaceholder: 'ישראל ישראלי',
+    lblUsername: 'שם משתמש ייחודי', usernamePlaceholder: 'israel123',
+    usernameHint: 'בין 3-20 תווים, אותיות אנגלית/מספרים/קו תחתון',
+    usernameValid: '✓ שם משתמש תקין',
+    btnSaveProfile: 'סיום הרשמה ✓',
+    greeting: n => `שלום, ${n}`,
+    okLabel: '✓', okSub: 'אני בסדר',
+    lastSeenNever: 'טרם דיווחת',
+    lastSeenAt: t => `דיווחת לאחרונה ב־${t}`,
+    myList: 'רשימת המעקב שלי',
+    addTitle: 'הוספת איש קשר',
+    tabInvite: 'שליחת הזמנה', tabSearch: 'חיפוש',
+    inviteDesc: 'שלח לינק לחבר, בן משפחה, שכן — כל מי שחשוב לך שיידע שאתה בסדר.',
+    btnWhatsapp: 'שלח בוואטסאפ',
+    lblSearch: 'חפש שם משתמש', searchPlaceholder: '@username',
+    statusSafe: 'בסדר ✓', statusUnknown: 'לא ידוע',
+    toastOK: '✓ דיווחת שאתה בסדר!',
+    toastCopied: 'הלינק הועתק',
+    toastAdded: n => `${n} נוסף לרשימה`,
+    toastInviteAccepted: '✓ נוספתם הדדית לרשימות!',
+    emptyContacts: 'עוד אין אנשים ברשימה.\nלחץ + כדי להוסיף.',
+    removeContact: 'הסר',
+    followersTitle: 'עוקבים אחריי',
+    emptyFollowers: 'עדיין אף אחד לא הוסיף אותך לרשימה שלו.',
+    btnAdd: '+ הוסף',
+    alreadyInList: 'כבר ברשימה',
+    errUserProfileNotFound: 'המשתמש לא נמצא במערכת',
+    noResults: 'לא נמצאו תוצאות',
+    inviteLoading: 'יוצר לינק...',
+    authTitleSignup: 'הרשמה', authTitleLogin: 'כניסה',
+    authSubSignup: 'דקה אחת, ושקט נפשי לכולם', authSubLogin: 'ברוך הבא בחזרה',
+    lblEmail: 'אימייל', lblPassword: 'סיסמה',
+    btnAuthSignup: 'הרשמה', btnAuthLogin: 'כניסה',
+    authSwitchQSignup: 'כבר יש לך חשבון?', authSwitchBtnSignup: 'כניסה',
+    authSwitchQLogin: 'אין לך חשבון?', authSwitchBtnLogin: 'הרשמה',
+    errEmailEmpty: 'אנא הזן אימייל',
+    errPasswordShort: 'הסיסמה חייבת להכיל לפחות 6 תווים',
+    errEmailInUse: 'האימייל כבר רשום, נסה להתחבר',
+    errWrongPassword: 'אימייל או סיסמה שגויים',
+    errUserNotFound: 'אימייל או סיסמה שגויים',
+    errNameEmpty: 'אנא הזן שם',
+    errUsernameTaken: 'שם המשתמש תפוס, בחר אחר',
+    errGeneric: 'שגיאה, נסה שוב',
+    photoMenuTitle: 'תמונת פרופיל',
+    photoChange: 'שנה תמונה',
+    photoRemove: 'הסר תמונה',
+    photoCancel: 'ביטול',
+    toastPhotoRemoved: 'התמונה הוסרה',
+    btnAddContact: 'הוסף איש קשר',
+    btnLogout: 'יציאה',
+    timeUpdatedToday: t => `עודכן ${t}`,
+    timeUpdatedYesterday: t => `אתמול ${t}`,
+    timeUpdatedDate: (date, t) => `${date} ${t}`,
+  },
+  en: {
+    logo: "B'seder", langBtn: 'עב',
+    welcomeTitle: "B'seder",
+    welcomeTagline: "Let the people who love you know you're OK",
+    welcomeSub: "After a missile alert, tap one button. Everyone on your list will know you're safe.",
+    btnSignup: 'Sign up', btnLogin: 'Log in',
+    back: 'Back',
+    profileTitle: 'Create profile', profileSub: 'One minute to set up, peace of mind for everyone',
+    lblName: 'Full name', namePlaceholder: 'Jane Smith',
+    lblUsername: 'Unique username', usernamePlaceholder: 'yourname123',
+    usernameHint: '3-20 characters, letters/numbers/underscore',
+    usernameValid: '✓ Username available',
+    btnSaveProfile: 'Create account ✓',
+    greeting: n => `Hey, ${n}`,
+    okLabel: '✓', okSub: "I'm OK",
+    lastSeenNever: 'Not reported yet',
+    lastSeenAt: t => `Last reported at ${t}`,
+    myList: 'My safe list',
+    addTitle: 'Add contact',
+    tabInvite: 'Send invite', tabSearch: 'Search',
+    inviteDesc: "Send a link to a friend, family member, or neighbor — anyone who should know you're safe.",
+    btnWhatsapp: 'Send via WhatsApp',
+    lblSearch: 'Search by username', searchPlaceholder: '@username',
+    statusSafe: 'Safe ✓', statusUnknown: 'Unknown',
+    toastOK: "✓ You've reported you're OK!",
+    toastCopied: 'Link copied',
+    toastAdded: n => `${n} added to your list`,
+    toastInviteAccepted: '✓ Mutually added to each other\'s list!',
+    emptyContacts: "No one on your list yet.\nTap + to add someone.",
+    removeContact: 'Remove',
+    followersTitle: 'Following me',
+    emptyFollowers: "No one has added you to their list yet.",
+    btnAdd: '+ Add',
+    alreadyInList: 'Already in list',
+    errUserProfileNotFound: 'User not found in the system',
+    noResults: 'No results found',
+    inviteLoading: 'Creating link...',
+    authTitleSignup: 'Sign up', authTitleLogin: 'Log in',
+    authSubSignup: 'One minute to set up, peace of mind for everyone', authSubLogin: 'Welcome back',
+    lblEmail: 'Email', lblPassword: 'Password',
+    btnAuthSignup: 'Sign up', btnAuthLogin: 'Log in',
+    authSwitchQSignup: 'Already have an account?', authSwitchBtnSignup: 'Log in',
+    authSwitchQLogin: "Don't have an account?", authSwitchBtnLogin: 'Sign up',
+    errEmailEmpty: 'Please enter your email',
+    errPasswordShort: 'Password must be at least 6 characters',
+    errEmailInUse: 'Email already registered, try logging in',
+    errWrongPassword: 'Wrong email or password',
+    errUserNotFound: 'Wrong email or password',
+    errNameEmpty: 'Please enter your name',
+    errUsernameTaken: 'Username taken, choose another',
+    errGeneric: 'Error, please try again',
+    photoMenuTitle: 'Profile photo',
+    photoChange: 'Change photo',
+    photoRemove: 'Remove photo',
+    photoCancel: 'Cancel',
+    toastPhotoRemoved: 'Photo removed',
+    btnAddContact: 'Add contact',
+    btnLogout: 'Log out',
+    timeUpdatedToday: t => `Updated ${t}`,
+    timeUpdatedYesterday: t => `Yesterday ${t}`,
+    timeUpdatedDate: (date, t) => `${date} ${t}`,
+  },
+};
+
+// ========= AUTH =========
+function openAuth(mode) {
+  authMode = mode;
+  applyAuthMode();
+  showScreen('auth');
+}
+
+function toggleAuthMode() {
+  authMode = authMode === 'signup' ? 'login' : 'signup';
+  applyAuthMode();
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function applyAuthMode() {
+  const s = S[lang];
+  const isSignup = authMode === 'signup';
+  document.getElementById('txt-auth-title').textContent    = isSignup ? s.authTitleSignup : s.authTitleLogin;
+  document.getElementById('txt-auth-sub').textContent      = isSignup ? s.authSubSignup   : s.authSubLogin;
+  document.getElementById('btn-auth-submit').textContent   = isSignup ? s.btnAuthSignup   : s.btnAuthLogin;
+  document.getElementById('txt-auth-switch-q').textContent = isSignup ? s.authSwitchQSignup : s.authSwitchQLogin;
+  document.getElementById('btn-auth-switch').textContent   = isSignup ? s.authSwitchBtnSignup : s.authSwitchBtnLogin;
+}
+
+async function handleAuth() {
+  const email    = document.getElementById('input-email').value.trim();
+  const password = document.getElementById('input-password').value;
+  const errEl    = document.getElementById('auth-error');
+  const btn      = document.getElementById('btn-auth-submit');
+  const s        = S[lang];
+  errEl.style.display = 'none';
+
+  if (!email)          { showErr(errEl, s.errEmailEmpty);    return; }
+  if (password.length < 6) { showErr(errEl, s.errPasswordShort); return; }
+
+  setLoading(btn, true);
+  try {
+    if (authMode === 'signup') {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    // onAuthStateChanged handles routing
+  } catch (e) {
+    console.error('auth', e.code, e);
+    const msg = {
+      'auth/email-already-in-use': s.errEmailInUse,
+      'auth/wrong-password':       s.errWrongPassword,
+      'auth/user-not-found':       s.errUserNotFound,
+      'auth/invalid-credential':   s.errWrongPassword,
+    }[e.code] || s.errGeneric;
+    showErr(errEl, msg);
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    userProfile = null;
+    cleanupListeners();
+    return;
+  }
+  try {
+    const profile = await getUserProfile(user.uid);
+    if (!profile) {
+      showScreen('profile');
+    } else {
+      userProfile = { ...profile, uid: user.uid };
+      initHome();
+      if (pendingInviteId) await handlePendingInvite();
+      showScreen('home');
+    }
+  } catch (e) {
+    console.error('authStateChanged', e);
+  }
+});
+
+async function handleCompleteProfile() {
+  const user    = auth.currentUser;
+  if (!user) return;
+
+  const name     = document.getElementById('input-name').value.trim();
+  const username = document.getElementById('input-username').value.trim().toLowerCase();
+  const errEl    = document.getElementById('profile-error');
+  const btn      = document.getElementById('btn-save-profile');
+  errEl.style.display = 'none';
+
+  if (!name)                             { showErr(errEl, S[lang].errNameEmpty); return; }
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) { showErr(errEl, S[lang].usernameHint); return; }
+
+  setLoading(btn, true);
+  try {
+    if (await usernameExists(username)) { showErr(errEl, S[lang].errUsernameTaken); return; }
+    await createUserProfile(user.uid, { displayName: name, username });
+    userProfile = { uid: user.uid, displayName: name, username, lastOK: null };
+    initHome();
+    showScreen('home');
+  } catch (e) {
+    console.error('completeProfile', e);
+    showErr(errEl, S[lang].errGeneric);
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+function handleLogout() {
+  cleanupListeners();
+  signOut(auth);
+  userProfile = null;
+  showScreen('welcome');
+}
+
+// ========= FIRESTORE =========
+async function getUserProfile(uid) {
+  const snap = await getDoc(doc(db, 'users', uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+async function usernameExists(username) {
+  const snap = await getDoc(doc(db, 'usernames', username));
+  return snap.exists();
+}
+
+async function createUserProfile(uid, { displayName, username }) {
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'users', uid), {
+    uid, displayName, username,
+    createdAt: serverTimestamp(),
+    lastOK: null,
+  });
+  batch.set(doc(db, 'usernames', username), { uid, displayName });
+  await batch.commit();
+}
+
+function subscribeToContacts(uid, onUpdate) {
+  const entries     = new Map();
+  const profileSubs = new Map();
+
+  function emit() {
+    onUpdate(
+      Array.from(entries.values())
+        .map(({ entry, profile }) => ({
+          uid:         entry.uid,
+          displayName: profile?.displayName ?? entry.displayName,
+          username:    profile?.username    ?? entry.username,
+          lastOK:      profile?.lastOK      ?? null,
+          photoURL:    profile?.photoURL    ?? null,
+        }))
+        .sort((a, b) => {
+          const at = a.lastOK ? (typeof a.lastOK.toDate === 'function' ? a.lastOK.toDate() : new Date(a.lastOK.seconds * 1000)).getTime() : 0;
+          const bt = b.lastOK ? (typeof b.lastOK.toDate === 'function' ? b.lastOK.toDate() : new Date(b.lastOK.seconds * 1000)).getTime() : 0;
+          if (at !== bt) return bt - at;
+          return a.displayName.localeCompare(b.displayName, 'he');
+        })
+    );
+  }
+
+  function subProfile(cid) {
+    if (profileSubs.has(cid)) return;
+    const unsub = onSnapshot(doc(db, 'users', cid), snap => {
+      const e = entries.get(cid);
+      if (e) { e.profile = snap.exists() ? snap.data() : null; emit(); }
+    });
+    profileSubs.set(cid, unsub);
+  }
+
+  const listUnsub = onSnapshot(
+    query(collection(db, 'users', uid, 'safeList'), orderBy('addedAt', 'desc')),
+    snap => {
+      snap.docChanges().forEach(ch => {
+        const cid = ch.doc.id;
+        if (ch.type === 'added' || ch.type === 'modified') {
+          const prev = entries.get(cid) ?? { profile: null };
+          entries.set(cid, { entry: ch.doc.data(), profile: prev.profile });
+          subProfile(cid);
+        }
+        if (ch.type === 'removed') {
+          entries.delete(cid);
+          profileSubs.get(cid)?.();
+          profileSubs.delete(cid);
+        }
+      });
+      emit();
+    }
+  );
+
+  return () => { listUnsub(); profileSubs.forEach(fn => fn()); };
+}
+
+function subscribeToFollowers(uid, onUpdate) {
+  return onSnapshot(
+    query(collection(db, 'users', uid, 'followers'), orderBy('addedAt', 'desc')),
+    snap => onUpdate(snap.docs.map(d => d.data()))
+  );
+}
+
+async function addToSafeList(myUid, contactUid) {
+  const [existingSnap, contactProfile, myProfile] = await Promise.all([
+    getDoc(doc(db, 'users', myUid, 'safeList', contactUid)),
+    getUserProfile(contactUid),
+    getUserProfile(myUid),
+  ]);
+  if (existingSnap.exists()) throw new Error('ALREADY_IN_LIST');
+  if (!contactProfile) throw new Error('USER_NOT_FOUND');
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'users', myUid, 'safeList', contactUid), {
+    uid:         contactUid,
+    displayName: contactProfile.displayName || '',
+    username:    contactProfile.username    || '',
+    addedAt:     serverTimestamp(),
+  });
+  if (myProfile) {
+    batch.set(doc(db, 'users', contactUid, 'followers', myUid), {
+      uid:         myUid,
+      displayName: myProfile.displayName || '',
+      username:    myProfile.username    || '',
+      photoURL:    myProfile.photoURL    || null,
+      addedAt:     serverTimestamp(),
+    });
+  }
+  await batch.commit();
+}
+
+async function removeFromSafeList(myUid, contactUid) {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'users', myUid, 'safeList', contactUid));
+  batch.delete(doc(db, 'users', contactUid, 'followers', myUid));
+  await batch.commit();
+}
+
+async function handleRemoveContact(contactUid) {
+  if (!userProfile) return;
+  try {
+    await removeFromSafeList(userProfile.uid, contactUid);
+  } catch (e) {
+    console.error('removeContact', e);
+    showToast(S[lang].errGeneric);
+  }
+}
+
+async function searchUsers(prefix) {
+  const p = prefix.replace('@', '').toLowerCase();
+  const snap = await getDocs(query(
+    collection(db, 'usernames'),
+    where('__name__', '>=', p),
+    where('__name__', '<=', p + '\uf8ff'),
+  ));
+  const base = snap.docs.slice(0, 8).map(d => ({ username: d.id, ...d.data() }));
+  await Promise.all(base.map(async u => {
+    const prof = await getDoc(doc(db, 'users', u.uid));
+    if (prof.exists()) u.photoURL = prof.data().photoURL || null;
+  }));
+  return base;
+}
+
+async function createInvite() {
+  const user = auth.currentUser;
+  if (!user || !userProfile) return null;
+  const inviteId = crypto.randomUUID();
+  const now      = Timestamp.now();
+  const expires  = Timestamp.fromMillis(now.toMillis() + 72 * 3_600_000);
+  await setDoc(doc(db, 'invites', inviteId), {
+    fromUid:         user.uid,
+    fromUsername:    userProfile.username,
+    fromDisplayName: userProfile.displayName,
+    createdAt:  now,
+    expiresAt:  expires,
+    usedBy:     [],
+  });
+  return `${window.location.origin}/invite/${inviteId}`;
+}
+
+async function handlePendingInvite() {
+  const inviteId = pendingInviteId;
+  pendingInviteId = null;
+  const myUid = auth.currentUser?.uid;
+  if (!inviteId || !myUid) return;
+  try {
+    const snap = await getDoc(doc(db, 'invites', inviteId));
+    if (!snap.exists()) return;
+    const inv = snap.data();
+    if (inv.expiresAt.toMillis() < Date.now()) return;
+    if (inv.fromUid === myUid) return;
+    if (inv.usedBy?.includes(myUid)) return;
+
+    const fromUid = inv.fromUid;
+    const [myProfile, fromProfile, alreadyAdded] = await Promise.all([
+      getUserProfile(myUid),
+      getUserProfile(fromUid),
+      getDoc(doc(db, 'users', myUid, 'safeList', fromUid)),
+    ]);
+    if (!myProfile || !fromProfile) return;
+
+    const batch = writeBatch(db);
+    // I (myUid) add the inviter (fromUid) to my safeList — only if not already there
+    if (!alreadyAdded.exists()) {
+      batch.set(doc(db, 'users', myUid, 'safeList', fromUid), {
+        uid: fromUid,
+        displayName: fromProfile.displayName,
+        username:    fromProfile.username,
+        addedAt:     serverTimestamp(),
+      });
+    }
+    // Inviter appears in MY followers (I write it into my own followers collection)
+    batch.set(doc(db, 'users', myUid, 'followers', fromUid), {
+      uid:         fromUid,
+      displayName: fromProfile.displayName,
+      username:    fromProfile.username,
+      photoURL:    fromProfile.photoURL || null,
+      addedAt:     serverTimestamp(),
+    });
+    // I appear in the inviter's followers (I write myself as their follower)
+    batch.set(doc(db, 'users', fromUid, 'followers', myUid), {
+      uid:         myUid,
+      displayName: myProfile.displayName,
+      username:    myProfile.username,
+      photoURL:    myProfile.photoURL || null,
+      addedAt:     serverTimestamp(),
+    });
+    await batch.commit();
+
+    await updateDoc(doc(db, 'invites', inviteId), { usedBy: arrayUnion(myUid) });
+    showToast(S[lang].toastInviteAccepted);
+    window.history.replaceState({}, '', '/');
+  } catch (e) {
+    console.error('handlePendingInvite', e);
+  }
+}
+
+// ========= HOME =========
+function initHome() {
+  if (!userProfile) return;
+  const s = S[lang];
+  document.getElementById('greeting-text').innerHTML =
+    s.greeting(`<strong>${userProfile.displayName}</strong>`) + ' &#x1F44B;';
+  updateLastSeen();
+  updateOkBtnState();
+  updateUserAvatar();
+  cleanupListeners();
+  contactsUnsub  = subscribeToContacts(userProfile.uid, renderContacts);
+  followersUnsub = subscribeToFollowers(userProfile.uid, renderFollowers);
+}
+
+function cleanupListeners() {
+  contactsUnsub?.();
+  contactsUnsub = null;
+  followersUnsub?.();
+  followersUnsub = null;
+}
+
+const OK_ACTIVE_MS = 60 * 60 * 1000; // 1 hour
+let _okTimer = null;
+
+function updateOkBtnState() {
+  const btn = document.getElementById('ok-btn');
+  if (!btn) return;
+  if (!userProfile?.lastOK) { btn.classList.remove('active'); return; }
+  const d = typeof userProfile.lastOK.toDate === 'function'
+    ? userProfile.lastOK.toDate()
+    : new Date(userProfile.lastOK.seconds * 1000);
+  const age = Date.now() - d.getTime();
+  if (age < OK_ACTIVE_MS) {
+    btn.classList.add('active');
+    clearTimeout(_okTimer);
+    _okTimer = setTimeout(() => btn.classList.remove('active'), OK_ACTIVE_MS - age);
+  } else {
+    btn.classList.remove('active');
+  }
+}
+
+async function handleReportOK() {
+  if (!userProfile) return;
+  const btn = document.getElementById('ok-btn');
+  btn.classList.remove('pressed');
+  void btn.offsetWidth;
+  btn.classList.add('pressed');
+  try {
+    await updateDoc(doc(db, 'users', userProfile.uid), { lastOK: serverTimestamp() });
+    userProfile.lastOK = { toDate: () => new Date() };
+    updateLastSeen();
+    updateOkBtnState();
+    showToast(S[lang].toastOK);
+  } catch (e) {
+    console.error('reportOK', e);
+    showToast(S[lang].errGeneric);
+  }
+}
+
+function updateLastSeen() {
+  const el = document.getElementById('last-seen-text');
+  if (!el) return;
+  const s = S[lang];
+  if (!userProfile?.lastOK) { el.innerHTML = s.lastSeenNever; return; }
+  const d = typeof userProfile.lastOK.toDate === 'function'
+    ? userProfile.lastOK.toDate()
+    : new Date(userProfile.lastOK.seconds * 1000);
+  const t = d.toLocaleTimeString(lang === 'he' ? 'he-IL' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+  el.innerHTML = s.lastSeenAt(`<strong>${t}</strong>`);
+}
+
+// ========= PROFILE PHOTO =========
+function updateUserAvatar() {
+  const el = document.getElementById('user-avatar');
+  if (!el) return;
+  if (userProfile?.photoURL) {
+    el.style.backgroundImage = `url('${userProfile.photoURL}')`;
+    el.textContent = '';
+  } else {
+    el.style.backgroundImage = '';
+    el.textContent = (userProfile?.displayName || '?')[0].toUpperCase();
+  }
+}
+
+function resizeImage(file, size = 128) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(size / img.width, size / img.height);
+        canvas.width  = Math.round(img.width  * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.75));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePhotoUpload(event) {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file || !userProfile) return;
+  try {
+    const photoURL = await resizeImage(file, 128);
+    await updateDoc(doc(db, 'users', userProfile.uid), { photoURL });
+    userProfile.photoURL = photoURL;
+    updateUserAvatar();
+  } catch (e) {
+    console.error('photoUpload', e);
+    showToast(S[lang].errGeneric);
+  }
+}
+
+function openPhotoMenu() {
+  const s = S[lang];
+  document.getElementById('txt-photo-menu-title').textContent = s.photoMenuTitle;
+  document.getElementById('btn-photo-change').textContent = s.photoChange;
+  document.getElementById('btn-photo-remove').textContent = s.photoRemove;
+  document.getElementById('btn-photo-cancel').textContent = s.photoCancel;
+  // Only show remove button if user has a photo
+  document.getElementById('btn-photo-remove').style.display = userProfile?.photoURL ? '' : 'none';
+  document.getElementById('photo-menu').classList.add('open');
+}
+
+function closePhotoMenu(event) {
+  // If called from overlay click, only close if clicking the backdrop (not the sheet)
+  if (event && event.target !== document.getElementById('photo-menu')) return;
+  document.getElementById('photo-menu').classList.remove('open');
+}
+
+function openPhotoPicker() {
+  document.getElementById('photo-menu').classList.remove('open');
+  document.getElementById('photo-input').click();
+}
+
+async function handleRemovePhoto() {
+  document.getElementById('photo-menu').classList.remove('open');
+  if (!userProfile) return;
+  try {
+    await updateDoc(doc(db, 'users', userProfile.uid), { photoURL: null });
+    userProfile.photoURL = null;
+    updateUserAvatar();
+    showToast(S[lang].toastPhotoRemoved);
+  } catch (e) {
+    console.error('removePhoto', e);
+    showToast(S[lang].errGeneric);
+  }
+}
+
+// ========= CONTACTS =========
+function formatContactTime(d, s, locale) {
+  const now = new Date();
+  const todayStart     = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterdayStart = new Date(todayStart - 86400000);
+  const contactDay     = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const timeStr = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  if (contactDay >= todayStart) {
+    return s.timeUpdatedToday(timeStr);
+  } else if (contactDay >= yesterdayStart) {
+    return s.timeUpdatedYesterday(timeStr);
+  } else {
+    const dateStr = d.toLocaleDateString(locale, { day: 'numeric', month: 'numeric' });
+    return s.timeUpdatedDate(dateStr, timeStr);
+  }
+}
+
+function renderContacts(contacts) {
+  const list = document.getElementById('contacts-list');
+  const s = S[lang];
+  if (!contacts?.length) {
+    list.innerHTML = `<div class="empty-contacts">${s.emptyContacts.replace('\n', '<br>')}</div>`;
+    return;
+  }
+  const now = Date.now();
+  list.innerHTML = contacts.map(c => {
+    const initial = (c.displayName || c.username || '?')[0].toUpperCase();
+    let safe = false, timeText = '';
+    if (c.lastOK) {
+      const d = typeof c.lastOK.toDate === 'function' ? c.lastOK.toDate() : new Date(c.lastOK.seconds * 1000);
+      safe = (now - d.getTime()) < 12 * 3_600_000;
+      timeText = formatContactTime(d, s, lang === 'he' ? 'he-IL' : 'en-US');
+    }
+    const avatarStyle = c.photoURL ? `style="background-image:url('${c.photoURL}');background-size:cover;background-position:center;"` : '';
+    const avatarText  = c.photoURL ? '' : initial;
+    return `
+      <div class="contact-card">
+        <div class="contact-avatar ${safe ? 'safe' : ''}" ${avatarStyle}>${avatarText}</div>
+        <div class="contact-info">
+          <div class="contact-name">${c.displayName}</div>
+          <div class="contact-time">${timeText}</div>
+        </div>
+        <div class="contact-status ${safe ? 'safe' : 'unknown'}">${safe ? s.statusSafe : s.statusUnknown}</div>
+        <button class="btn-remove" onclick="handleRemoveContact('${c.uid}')" title="${s.removeContact}">&#x2715;</button>
+      </div>`;
+  }).join('');
+}
+
+function renderFollowers(followers) {
+  const list = document.getElementById('followers-list');
+  if (!list) return;
+  const s = S[lang];
+  if (!followers?.length) {
+    list.innerHTML = `<div class="empty-contacts">${s.emptyFollowers}</div>`;
+    return;
+  }
+  list.innerHTML = followers.map(f => {
+    const initial = (f.displayName || f.username || '?')[0].toUpperCase();
+    const avatarStyle = f.photoURL ? `style="background-image:url('${f.photoURL}');background-size:cover;background-position:center;"` : '';
+    const avatarText  = f.photoURL ? '' : initial;
+    return `
+      <div class="contact-card">
+        <div class="contact-avatar" ${avatarStyle}>${avatarText}</div>
+        <div class="contact-info">
+          <div class="contact-name">${f.displayName}</div>
+          <div class="contact-time">@${f.username}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ========= ADD CONTACT =========
+async function handleShareInvite() {
+  const linkEl = document.getElementById('invite-link-display');
+  if (!currentInviteUrl) {
+    linkEl.textContent = S[lang].inviteLoading;
+    currentInviteUrl = await createInvite();
+    linkEl.textContent = currentInviteUrl || S[lang].errGeneric;
+  }
+  if (!currentInviteUrl) return;
+  const msg = lang === 'he'
+    ? `היי! אני משתמש בבסדר — אפליקציה שמאפשרת לאנשים שלי לדעת שאני בסדר אחרי אזעקה\nהצטרף דרך הלינק:\n${currentInviteUrl}`
+    : `Hey! I use B'seder — so my people know I'm safe after an alert\nJoin via:\n${currentInviteUrl}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+let _searchTimer = null;
+function handleSearch(val) {
+  clearTimeout(_searchTimer);
+  const container = document.getElementById('search-results');
+  if (!val || val.replace('@', '').length < 2) { container.innerHTML = ''; return; }
+  _searchTimer = setTimeout(async () => {
+    const s = S[lang];
+    const results = await searchUsers(val);
+    const filtered = results.filter(u => u.uid !== userProfile?.uid);
+    if (!filtered.length) {
+      container.innerHTML = `<div style="color:var(--text-muted);font-size:14px;text-align:center;padding:16px">${s.noResults}</div>`;
+      return;
+    }
+    container.innerHTML = filtered.map(u => {
+      const initial     = (u.displayName || u.username || '?')[0].toUpperCase();
+      const avatarStyle = u.photoURL ? `style="background-image:url('${u.photoURL}');background-size:cover;background-position:center;"` : '';
+      const avatarText  = u.photoURL ? '' : initial;
+      return `
+        <div class="search-result">
+          <div class="contact-avatar" ${avatarStyle}>${avatarText}</div>
+          <div class="contact-info">
+            <div class="contact-name">${u.displayName || u.username}</div>
+            <div class="contact-time">@${u.username}</div>
+          </div>
+          <button class="btn-add-small" onclick="handleAddContact('${u.uid}','${(u.displayName||u.username).replace(/'/g,"\\'")}')">
+            ${s.btnAdd}
+          </button>
+        </div>`;
+    }).join('');
+  }, 400);
+}
+
+async function handleAddContact(contactUid, displayName) {
+  if (!userProfile) return;
+  const s = S[lang];
+  try {
+    await addToSafeList(userProfile.uid, contactUid);
+    showToast(s.toastAdded(displayName));
+    setTimeout(() => showScreen('home'), 800);
+  } catch (e) {
+    if (e.message === 'ALREADY_IN_LIST') showToast(s.alreadyInList);
+    else if (e.message === 'USER_NOT_FOUND') showToast(s.errUserProfileNotFound);
+    else { console.error('addContact', e); showToast(s.errGeneric); }
+  }
+}
+
+// ========= NAVIGATION =========
+function showScreen(id) {
+  // If a logged-in user is sent to the welcome screen (e.g. browser back), bounce to home
+  if (id === 'welcome' && userProfile) {
+    id = 'home';
+  }
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  // Pre-load invite URL when entering add screen
+  if (id === 'add') {
+    currentInviteUrl = null;
+    const linkEl = document.getElementById('invite-link-display');
+    linkEl.textContent = S[lang].inviteLoading;
+    createInvite().then(url => {
+      currentInviteUrl = url;
+      linkEl.textContent = url || '';
+    });
+  }
+}
+
+// ========= FOLLOWERS FOLD =========
+let _followersOpen = false;
+function toggleFollowers() {
+  _followersOpen = !_followersOpen;
+  const list     = document.getElementById('followers-list');
+  const chevron  = document.getElementById('followers-chevron');
+  list.style.display   = _followersOpen ? '' : 'none';
+  chevron.style.transform = _followersOpen ? 'rotate(90deg)' : 'rotate(0deg)';
+}
+
+// ========= LANGUAGE =========
+function toggleLang() {
+  lang = lang === 'he' ? 'en' : 'he';
+  document.body.classList.toggle('en', lang === 'en');
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
+  applyStrings();
+}
+
+function applyStrings() {
+  const s = S[lang];
+  document.getElementById('logo-text').innerHTML = s.logo + ' <span>v1.0</span>';
+  document.getElementById('lang-btn').textContent         = s.langBtn;
+  document.getElementById('txt-welcome-title').textContent   = s.welcomeTitle;
+  document.getElementById('txt-welcome-tagline').textContent = s.welcomeTagline;
+  document.getElementById('txt-welcome-sub').textContent     = s.welcomeSub;
+  document.getElementById('btn-signup').textContent          = s.btnSignup;
+  document.getElementById('btn-login').textContent           = s.btnLogin;
+  document.getElementById('txt-back-auth').textContent       = s.back;
+  document.getElementById('lbl-email').textContent           = s.lblEmail;
+  document.getElementById('lbl-password').textContent        = s.lblPassword;
+  applyAuthMode();
+  document.getElementById('txt-profile-title').textContent   = s.profileTitle;
+  document.getElementById('txt-profile-sub').textContent     = s.profileSub;
+  document.getElementById('lbl-name').textContent            = s.lblName;
+  document.getElementById('input-name').placeholder          = s.namePlaceholder;
+  document.getElementById('lbl-username').textContent        = s.lblUsername;
+  document.getElementById('input-username').placeholder      = s.usernamePlaceholder;
+  document.getElementById('username-hint').textContent       = s.usernameHint;
+  document.getElementById('btn-save-profile').textContent    = s.btnSaveProfile;
+  document.getElementById('txt-my-list').textContent         = s.myList;
+  document.getElementById('txt-btn-add-contact').textContent = s.btnAddContact;
+  document.getElementById('btn-logout').textContent          = s.btnLogout;
+  document.getElementById('txt-followers-title').textContent = s.followersTitle;
+  document.getElementById('txt-back2').textContent           = s.back;
+  document.getElementById('txt-add-title').textContent       = s.addTitle;
+  document.getElementById('tab-invite').textContent          = s.tabInvite;
+  document.getElementById('tab-search').textContent          = s.tabSearch;
+  document.getElementById('txt-invite-desc').textContent     = s.inviteDesc;
+  document.getElementById('btn-wa-text').textContent         = s.btnWhatsapp;
+  document.getElementById('lbl-search').textContent          = s.lblSearch;
+  document.getElementById('search-input').placeholder        = s.searchPlaceholder;
+  if (userProfile) {
+    document.getElementById('greeting-text').innerHTML =
+      s.greeting(`<strong>${userProfile.displayName}</strong>`) + ' &#x1F44B;';
+    updateLastSeen();
+  }
+}
+
+// ========= UTILS =========
+function checkUsername(input) {
+  const val   = input.value.trim();
+  const hint  = document.getElementById('username-hint');
+  const valid = /^[a-zA-Z0-9_]{3,20}$/.test(val);
+  hint.classList.toggle('valid', valid);
+  hint.textContent = valid ? S[lang].usernameValid : S[lang].usernameHint;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('tabcontent-' + tab).classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function showErr(el, msg) {
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function setLoading(btn, loading) {
+  btn.disabled = loading;
+  if (loading) { btn._txt = btn.textContent; btn.innerHTML = '<span class="spinner"></span>'; }
+  else { btn.textContent = btn._txt || ''; }
+}
+
+// Expose to onclick handlers (required for module scripts)
+window.toggleLang            = toggleLang;
+window.showScreen            = showScreen;
+window.openAuth              = openAuth;
+window.toggleAuthMode        = toggleAuthMode;
+window.handleAuth            = handleAuth;
+window.handleCompleteProfile = handleCompleteProfile;
+window.handleLogout          = handleLogout;
+window.handleReportOK        = handleReportOK;
+window.handleShareInvite     = handleShareInvite;
+window.handleSearch          = handleSearch;
+window.handleAddContact      = handleAddContact;
+window.handleRemoveContact   = handleRemoveContact;
+window.handlePhotoUpload     = handlePhotoUpload;
+window.openPhotoMenu         = openPhotoMenu;
+window.closePhotoMenu        = closePhotoMenu;
+window.openPhotoPicker       = openPhotoPicker;
+window.handleRemovePhoto     = handleRemovePhoto;
+window.switchTab             = switchTab;
+window.checkUsername         = checkUsername;
+window.toggleFollowers       = toggleFollowers;
+
+// ========= SERVICE WORKER =========
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(console.error);
+  });
+}
+</script>
+</body>
+</html>

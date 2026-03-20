@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>בסדר | B'seder</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --ok-green: #22c55e;
+    --ok-glow: #16a34a;
+    --ok-soft: rgba(34, 197, 94, 0.12);
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --text-muted: #64748b;
+    --text-soft: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --radius: 18px;
+    --font-he: 'Heebo', sans-serif;
+    --font-en: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-he);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body.en { font-family: var(--font-en); direction: ltr; }
+  body.en [dir="rtl"] { direction: ltr; }
+
+  /* Background pulse rings */
+  .bg-rings {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(34,197,94,0.06);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: ringPulse 6s ease-in-out infinite;
+  }
+  .ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+  .ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 1s; }
+  .ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 2s; }
+  @keyframes ringPulse {
+    0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 0.08; transform: translate(-50%, -50%) scale(1.05); }
+  }
+
+  /* App shell */
+  #app {
+    position: relative;
+    z-index: 1;
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ========= SCREENS ========= */
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    padding: 0 20px 32px;
+    animation: fadeUp 0.35s ease forwards;
+  }
+  .screen.active { display: flex; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ========= TOP BAR ========= */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px 0;
+    position: relative;
+    z-index: 2;
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--ok-green);
+  }
+  .logo span { color: var(--text-muted); font-weight: 300; font-size: 13px; margin-right: 6px; }
+  body.en .logo span { margin-right: 0; margin-left: 6px; }
+
+  .lang-toggle {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .lang-toggle:active { transform: scale(0.95); }
+
+  /* ========= WELCOME SCREEN ========= */
+  #screen-welcome {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 28px;
+    padding-top: 40px;
+  }
+  .welcome-icon {
+    width: 90px; height: 90px;
+    background: var(--ok-soft);
+    border: 2px solid var(--ok-green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    animation: iconFloat 3s ease-in-out infinite;
+  }
+  @keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .welcome-title {
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--ok-green);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .welcome-sub {
+    font-size: 16px;
+    color: var(--text-soft);
+    line-height: 1.6;
+    max-width: 280px;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 18px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--ok-green);
+    color: #0a0f1e;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:active { transform: scale(0.97); filter: brightness(0.9); }
+  .btn-secondary {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 16px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-secondary:active { transform: scale(0.97); background: var(--surface2); }
+  .welcome-btns { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ========= REGISTER SCREEN ========= */
+  #screen-register { gap: 20px; padding-top: 28px; }
+  .screen-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .screen-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label { font-size: 13px; color: var(--text-soft); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 16px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-input:focus { border-color: var(--ok-green); }
+  .form-input::placeholder { color: var(--text-muted); }
+  .username-hint { font-size: 12px; color: var(--text-muted); }
+  .username-hint.valid { color: var(--ok-green); }
+
+  /* ========= HOME SCREEN ========= */
+  #screen-home { gap: 20px; padding-top: 20px; }
+
+  .user-greeting {
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+  .user-greeting strong { color: var(--text); }
+
+  /* BIG OK BUTTON */
+  .ok-button-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: 8px 0;
+  }
+  .ok-btn {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 35% 35%, #4ade80, var(--ok-green) 60%, var(--ok-glow));
+    color: #0a0f1e;
+    font-size: 28px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 0 0 0 rgba(34,197,94,0.4), 0 20px 60px rgba(34,197,94,0.25);
+    transition: transform 0.15s, box-shadow 0.3s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .ok-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 0 0 0 rgba(34,197,94,0), 0 8px 24px rgba(34,197,94,0.2);
+  }
+  .ok-btn.pressed {
+    animation: okPulse 0.5s ease forwards;
+  }
+  @keyframes okPulse {
+    0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0.7), 0 20px 60px rgba(34,197,94,0.3); }
+    30%  { transform: scale(0.92); }
+    60%  { transform: scale(1.04); box-shadow: 0 0 0 40px rgba(34,197,94,0), 0 20px 60px rgba(34,197,94,0.15); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0.4), 0 20px 60px rgba(34,197,94,0.25); }
+  }
+  .ok-btn-label { font-size: 30px; line-height: 1; }
+  .ok-btn-sub { font-size: 13px; font-weight: 600; opacity: 0.75; }
+
+  .last-seen {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .last-seen strong { color: var(--ok-green); }
+
+  /* CONTACTS LIST */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .btn-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .btn-icon:active { transform: scale(0.9); background: var(--surface2); }
+
+  .contacts-list { display: flex; flex-direction: column; gap: 10px; }
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .contact-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-soft);
+    flex-shrink: 0;
+    border: 2px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .contact-avatar.safe { border-color: var(--ok-green); color: var(--ok-green); background: var(--ok-soft); }
+  .contact-info { flex: 1; min-width: 0; }
+  .contact-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .contact-time { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .contact-status {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .contact-status.safe { background: var(--ok-soft); color: var(--ok-green); }
+  .contact-status.unknown { background: rgba(100,116,139,0.15); color: var(--text-muted); }
+
+  .empty-contacts {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+  }
+
+  /* ========= ADD CONTACT SCREEN ========= */
+  #screen-add { gap: 20px; padding-top: 28px; }
+  .tab-bar {
+    display: flex;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    border: none;
+    background: transparent;
+  }
+  .tab.active { background: var(--surface2); color: var(--text); }
+
+  .tab-content { display: none; flex-direction: column; gap: 16px; }
+  .tab-content.active { display: flex; }
+
+  .invite-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+  }
+  .invite-box p { font-size: 14px; color: var(--text-soft); line-height: 1.6; }
+  .invite-link {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    word-break: break-all;
+    width: 100%;
+    text-align: start;
+  }
+  .btn-share {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius);
+    border: none;
+    background: #25D366;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.2s;
+  }
+  .btn-share:active { transform: scale(0.97); }
+
+  .search-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .search-result .contact-avatar { width: 40px; height: 40px; font-size: 16px; }
+  .btn-add-small {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--ok-green);
+    background: var(--ok-soft);
+    color: var(--ok-green);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-add-small:active { transform: scale(0.95); }
+
+  /* Back button */
+  .back-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: none;
+    color: var(--text-muted); font-size: 15px;
+    cursor: pointer; font-family: inherit;
+    padding: 4px 0;
+    margin-bottom: 4px;
+    align-self: flex-start;
+  }
+  body.en .back-btn { flex-direction: row; }
+  .back-btn:active { color: var(--text); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--ok-green);
+    color: var(--ok-green);
+    padding: 14px 24px;
+    border-radius: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.35s;
+    white-space: nowrap;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(34,197,94,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body>
+
+<div class="bg-rings">
+  <div class="ring"></div>
+  <div class="ring"></div>
+  <div class="ring"></div>
+</div>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo" id="logo-text">בסדר <span>v0.1</span></div>
+    <button class="lang-toggle" onclick="toggleLang()" id="lang-btn">EN</button>
+  </div>
+
+  <!-- ===== WELCOME ===== -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-icon">🛡️</div>
+    <div>
+      <div class="welcome-title" id="txt-welcome-title">בסדר</div>
+      <div style="font-size:15px; color:var(--text-muted); margin-top:6px;" id="txt-welcome-tagline">תן לאנשים שאוהבים אותך לדעת שאתה בסדר</div>
+    </div>
+    <div class="welcome-sub" id="txt-welcome-sub">לאחר אזעקה, לחץ כפתור אחד. כולם יידעו שאתה בסדר.</div>
+    <div class="welcome-btns">
+      <button class="btn-primary" onclick="showScreen('register')" id="btn-signup">הרשמה</button>
+      <button class="btn-secondary" onclick="demoLogin()" id="btn-login">כניסה</button>
+    </div>
+  </div>
+
+  <!-- ===== REGISTER ===== -->
+  <div class="screen" id="screen-register">
+    <button class="back-btn" onclick="showScreen('welcome')">← <span id="txt-back">חזרה</span></button>
+    <div class="screen-title" id="txt-reg-title">יצירת חשבון</div>
+    <div class="screen-sub" id="txt-reg-sub">דקה אחת, ושקט נפשי לכולם</div>
+
+    <div class="form-group">
+      <label class="form-label" id="lbl-name">שם מלא</label>
+      <input class="form-input" type="text" id="input-name" placeholder="ישראל ישראלי">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-phone">מספר טלפון</label>
+      <input class="form-input" type="tel" id="input-phone" placeholder="050-0000000">
+    </div>
+    <div class="form-group">
+      <label class="form-label" id="lbl-username">שם משתמש ייחודי</label>
+      <input class="form-input" type="text" id="input-username" placeholder="israel123" oninput="checkUsername(this)">
+      <div class="username-hint" id="username-hint" id="txt-username-hint">בין 3-20 תווים, ללא רווחים</div>
+    </div>
+
+    <button class="btn-primary" onclick="register()" id="btn-register">יצירת חשבון ✓</button>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div class="screen" id="screen-home">
+    <div class="user-greeting" id="greeting-text">שלום, <strong id="greeting-name">ישראל</strong> 👋</div>
+
+    <div class="ok-button-wrap">
+      <button class="ok-btn" id="ok-btn" onclick="reportOK()">
+        <span class="ok-btn-label" id="ok-btn-label">✓</span>
+        <span class="ok-btn-sub" id="ok-btn-sub">אני בסדר</span>
+      </button>
+      <div class="last-seen" id="last-seen-text">טרם דיווחת</div>
+    </div>
+
+    <div>
+      <div class="section-header">
+        <div class="section-title" id="txt-my-list">רשימת המעקב שלי</div>
+        <button class="btn-icon" onclick="showScreen('add')" title="הוסף">＋</button>
+      </div>
+      <div class="contacts-list" id="contacts-list">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD CONTACT ===== -->
+  <div class="screen" id="screen-add">
+    <button class="back-btn" onclick="showScreen('home')">← <span id="txt-back2">חזרה</span></button>
+    <div class="screen-title" id="txt-add-title">הוספת איש קשר</div>
+
+    <div class="tab-bar">
+      <button class="tab active" id="tab-invite" onclick="switchTab('invite')">שליחת הזמנה</button>
+      <button class="tab" id="tab-search" onclick="switchTab('search')">חיפוש</button>
+    </div>
+
+    <!-- INVITE TAB -->
+    <div class="tab-content active" id="tabcontent-invite">
+      <div class="invite-box">
+        <div style="font-size:36px">📤</div>
+        <p id="txt-invite-desc">שלח לינק לחבר, בן משפחה, שכן — כל מי שחשוב לך שיידע שאתה בסדר.</p>
+        <div class="invite-link" id="invite-link-display">bseder.app/join/israel123</div>
+        <button class="btn-share" onclick="shareInvite()" id="btn-whatsapp">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          <span id="btn-wa-text">שלח בוואטסאפ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH TAB -->
+    <div class="tab-content" id="tabcontent-search">
+      <div class="form-group">
+        <label class="form-label" id="lbl-search">חפש שם משתמש</label>
+        <input class="form-input" type="text" id="search-input" placeholder="@username" oninput="searchUser(this.value)">
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========= STATE =========
+let lang = 'he';
+let currentUser = null;
+let lastOK = null;
+let contacts = [];
+
+const STRINGS = {
+  he: {
+    logo: 'בסדר',
+    langBtn: 'EN',
+    welcomeTitle: 'בסדר',
+    welcomeTagline: 'תן לאנשים שאוהבים אותך לדעת שאתה בסדר',
+    welcomeSub: 'לאחר אזעקה, לחץ כפתור אחד. כולם יידעו שאתה בסדר.',
+    btnSignup: 'הרשמה',
+    btnLogin: 'כניסה',
+    back: 'חזרה',
+    regTitle: 'יצירת חשבון',
+    regSub: 'דקה אחת, ושקט נפשי לכולם',
+    lblName: 'שם מלא',
+    lblPhone: 'מספר טלפון',
+    lblUsername: 'שם משתמש ייחודי',
+    usernamePlaceholder: 'israel123',
+    btnRegister: 'יצירת חשבון ✓',
+    greeting: (name) => `שלום, ${name} 👋`,
+    okLabel: '✓',
+    okSub: 'אני בסדר',
+    lastSeenNever: 'טרם דיווחת',
+    lastSeenAt: (t) => `דיווחת לאחרונה ב־${t}`,
+    myList: 'רשימת המעקב שלי',
+    addTitle: 'הוספת איש קשר',
+    tabInvite: 'שליחת הזמנה',
+    tabSearch: 'חיפוש',
+    inviteDesc: 'שלח לינק לחבר, בן משפחה, שכן — כל מי שחשוב לך שיידע שאתה בסדר.',
+    btnWhatsapp: 'שלח בוואטסאפ',
+    lblSearch: 'חפש שם משתמש',
+    searchPlaceholder: '@username',
+    statusSafe: 'בסדר ✓',
+    statusUnknown: 'לא ידוע',
+    toastOK: '✓ דיווחת שאתה בסדר!',
+    toastCopied: 'הלינק הועתק',
+    toastAdded: (n) => `${n} נוסף לרשימה`,
+    emptyContacts: 'עוד אין אנשים ברשימה.\nלחץ + כדי להוסיף.',
+    btnAdd: '+ הוסף',
+    namePlaceholder: 'ישראל ישראלי',
+    phonePlaceholder: '050-0000000',
+    usernameHint: 'בין 3-20 תווים, ללא רווחים',
+  },
+  en: {
+    logo: "B'seder",
+    langBtn: 'עב',
+    welcomeTitle: "B'seder",
+    welcomeTagline: "Let the people who love you know you're OK",
+    welcomeSub: "After a missile alert, tap one button. Everyone on your list will know you're safe.",
+    btnSignup: 'Sign up',
+    btnLogin: 'Log in',
+    back: 'Back',
+    regTitle: 'Create account',
+    regSub: 'One minute to set up, peace of mind for everyone',
+    lblName: 'Full name',
+    lblPhone: 'Phone number',
+    lblUsername: 'Unique username',
+    usernamePlaceholder: 'yourname123',
+    btnRegister: 'Create account ✓',
+    greeting: (name) => `Hey, ${name} 👋`,
+    okLabel: '✓',
+    okSub: "I'm OK",
+    lastSeenNever: 'Not reported yet',
+    lastSeenAt: (t) => `Last reported at ${t}`,
+    myList: 'My safe list',
+    addTitle: 'Add contact',
+    tabInvite: 'Send invite',
+    tabSearch: 'Search',
+    inviteDesc: 'Send a link to a friend, family member, or neighbor — anyone who should know you\'re safe.',
+    btnWhatsapp: 'Send via WhatsApp',
+    lblSearch: 'Search by username',
+    searchPlaceholder: '@username',
+    statusSafe: 'Safe ✓',
+    statusUnknown: 'Unknown',
+    toastOK: "✓ You've reported you're OK!",
+    toastCopied: 'Link copied',
+    toastAdded: (n) => `${n} added to your list`,
+    emptyContacts: "No one on your list yet.\nTap + to add someone.",
+    btnAdd: '+ Add',
+    namePlaceholder: 'Jane Smith',
+    phonePlaceholder: '+1 555-0000',
+    usernameHint: '3-20 characters, no spaces',
+  }
+};
+
+// MOCK CONTACTS DATA
+const mockContacts = [
+  { id: 1, name: 'אמא', nameEn: 'Mom', username: 'ilanit_cohen', initials: 'א', safe: true, lastSeen: '14:32' },
+  { id: 2, name: 'אבא', nameEn: 'Dad', username: 'david_cohen', initials: 'א', safe: true, lastSeen: '14:28' },
+  { id: 3, name: 'מיכל', nameEn: 'Michal', username: 'michal_levi', initials: 'מ', safe: false, lastSeen: null },
+];
+
+const mockSearchResults = [
+  { id: 4, name: 'דני כהן', nameEn: 'Danny Cohen', username: 'danny_cohen', initials: 'ד' },
+  { id: 5, name: 'שרה לוי', nameEn: 'Sara Levi', username: 'sara_levi', initials: 'ש' },
+];
+
+// ========= NAVIGATION =========
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (id === 'home') renderContacts();
+}
+
+// ========= LANGUAGE =========
+function toggleLang() {
+  lang = lang === 'he' ? 'en' : 'he';
+  document.body.classList.toggle('en', lang === 'en');
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
+  applyStrings();
+}
+
+function applyStrings() {
+  const s = STRINGS[lang];
+  document.getElementById('logo-text').innerHTML = s.logo + ' <span>v0.1</span>';
+  document.getElementById('lang-btn').textContent = s.langBtn;
+  document.getElementById('txt-welcome-title').textContent = s.welcomeTitle;
+  document.getElementById('txt-welcome-tagline').textContent = s.welcomeTagline;
+  document.getElementById('txt-welcome-sub').textContent = s.welcomeSub;
+  document.getElementById('btn-signup').textContent = s.btnSignup;
+  document.getElementById('btn-login').textContent = s.btnLogin;
+  document.getElementById('txt-back').textContent = s.back;
+  document.getElementById('txt-back2').textContent = s.back;
+  document.getElementById('txt-reg-title').textContent = s.regTitle;
+  document.getElementById('txt-reg-sub').textContent = s.regSub;
+  document.getElementById('lbl-name').textContent = s.lblName;
+  document.getElementById('lbl-phone').textContent = s.lblPhone;
+  document.getElementById('lbl-username').textContent = s.lblUsername;
+  document.getElementById('input-username').placeholder = s.usernamePlaceholder;
+  document.getElementById('input-name').placeholder = s.namePlaceholder;
+  document.getElementById('input-phone').placeholder = s.phonePlaceholder;
+  document.getElementById('btn-register').textContent = s.btnRegister;
+  document.getElementById('ok-btn-label').textContent = s.okLabel;
+  document.getElementById('ok-btn-sub').textContent = s.okSub;
+  document.getElementById('txt-my-list').textContent = s.myList;
+  document.getElementById('txt-add-title').textContent = s.addTitle;
+  document.getElementById('tab-invite').textContent = s.tabInvite;
+  document.getElementById('tab-search').textContent = s.tabSearch;
+  document.getElementById('txt-invite-desc').textContent = s.inviteDesc;
+  document.getElementById('btn-wa-text').textContent = s.btnWhatsapp;
+  document.getElementById('lbl-search').textContent = s.lblSearch;
+  document.getElementById('search-input').placeholder = s.searchPlaceholder;
+  document.getElementById('username-hint').textContent = s.usernameHint;
+
+  if (currentUser) {
+    document.getElementById('greeting-text').innerHTML = s.greeting('<strong id="greeting-name">' + currentUser.name + '</strong> 👋').replace('👋', ' 👋');
+    updateLastSeen();
+    renderContacts();
+  }
+}
+
+// ========= REGISTER =========
+function checkUsername(input) {
+  const val = input.value.trim();
+  const hint = document.getElementById('username-hint');
+  const s = STRINGS[lang];
+  const valid = /^[a-zA-Z0-9_]{3,20}$/.test(val);
+  hint.classList.toggle('valid', valid);
+  hint.textContent = valid ? '✓ ' + (lang === 'he' ? 'שם משתמש תקין' : 'Username available') : s.usernameHint;
+}
+
+function register() {
+  const name = document.getElementById('input-name').value.trim();
+  const phone = document.getElementById('input-phone').value.trim();
+  const username = document.getElementById('input-username').value.trim();
+  if (!name || !username) {
+    showToast(lang === 'he' ? 'אנא מלא את כל השדות' : 'Please fill in all fields');
+    return;
+  }
+  currentUser = { name, phone, username };
+  contacts = [...mockContacts];
+  document.getElementById('greeting-text').innerHTML = STRINGS[lang].greeting('<strong>' + name + '</strong>');
+  document.getElementById('invite-link-display').textContent = `bseder.app/join/${username}`;
+  showScreen('home');
+}
+
+function demoLogin() {
+  currentUser = { name: lang === 'he' ? 'ישראל' : 'Yuval', phone: '050-1234567', username: 'demo_user' };
+  contacts = [...mockContacts];
+  document.getElementById('greeting-text').innerHTML = STRINGS[lang].greeting('<strong>' + currentUser.name + '</strong>');
+  document.getElementById('invite-link-display').textContent = `bseder.app/join/${currentUser.username}`;
+  showScreen('home');
+}
+
+// ========= OK BUTTON =========
+function reportOK() {
+  const btn = document.getElementById('ok-btn');
+  btn.classList.remove('pressed');
+  void btn.offsetWidth;
+  btn.classList.add('pressed');
+  lastOK = new Date();
+  updateLastSeen();
+  showToast(STRINGS[lang].toastOK);
+}
+
+function updateLastSeen() {
+  const el = document.getElementById('last-seen-text');
+  if (!lastOK) {
+    el.innerHTML = STRINGS[lang].lastSeenNever;
+  } else {
+    const t = lastOK.toLocaleTimeString(lang === 'he' ? 'he-IL' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+    el.innerHTML = STRINGS[lang].lastSeenAt('<strong>' + t + '</strong>');
+  }
+}
+
+// ========= CONTACTS =========
+function renderContacts() {
+  const list = document.getElementById('contacts-list');
+  const s = STRINGS[lang];
+  if (contacts.length === 0) {
+    list.innerHTML = `<div class="empty-contacts">${s.emptyContacts.replace('\n','<br>')}</div>`;
+    return;
+  }
+  list.innerHTML = contacts.map(c => {
+    const name = lang === 'he' ? c.name : c.nameEn;
+    const statusClass = c.safe ? 'safe' : 'unknown';
+    const statusText = c.safe ? s.statusSafe : s.statusUnknown;
+    const timeText = c.safe && c.lastSeen ? (lang === 'he' ? `עודכן ${c.lastSeen}` : `Updated ${c.lastSeen}`) : '';
+    return `
+      <div class="contact-card">
+        <div class="contact-avatar ${c.safe ? 'safe' : ''}">${c.initials}</div>
+        <div class="contact-info">
+          <div class="contact-name">${name}</div>
+          <div class="contact-time">${timeText}</div>
+        </div>
+        <div class="contact-status ${statusClass}">${statusText}</div>
+      </div>`;
+  }).join('');
+}
+
+// ========= ADD CONTACT =========
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('tabcontent-' + tab).classList.add('active');
+}
+
+function shareInvite() {
+  const link = `bseder.app/join/${currentUser?.username || 'me'}`;
+  const msg = lang === 'he'
+    ? `הצטרף אליי לבסדר — האפליקציה שתדע שאני בסדר אחרי אזעקה 🛡️\n${link}`
+    : `Join me on B'seder — so you'll know I'm safe after an alert 🛡️\n${link}`;
+  const wa = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(wa, '_blank');
+}
+
+function searchUser(val) {
+  const container = document.getElementById('search-results');
+  const s = STRINGS[lang];
+  if (!val || val.replace('@','').length < 2) { container.innerHTML = ''; return; }
+  const q = val.replace('@','').toLowerCase();
+  const results = mockSearchResults.filter(u =>
+    u.username.includes(q) || u.name.toLowerCase().includes(q) || u.nameEn.toLowerCase().includes(q)
+  );
+  if (results.length === 0) {
+    container.innerHTML = `<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:16px;">${lang === 'he' ? 'לא נמצאו תוצאות' : 'No results found'}</div>`;
+    return;
+  }
+  container.innerHTML = results.map(u => {
+    const name = lang === 'he' ? u.name : u.nameEn;
+    return `
+      <div class="search-result">
+        <div class="contact-avatar">${u.initials}</div>
+        <div class="contact-info">
+          <div class="contact-name">${name}</div>
+          <div class="contact-time">@${u.username}</div>
+        </div>
+        <button class="btn-add-small" onclick="addContact(${u.id}, '${name}')">${s.btnAdd}</button>
+      </div>`;
+  }).join('');
+}
+
+function addContact(id, name) {
+  const existing = contacts.find(c => c.id === id);
+  if (existing) { showToast(lang === 'he' ? 'כבר ברשימה' : 'Already in list'); return; }
+  const found = mockSearchResults.find(u => u.id === id);
+  if (found) {
+    contacts.push({ ...found, safe: false, lastSeen: null });
+    showToast(STRINGS[lang].toastAdded(name));
+    setTimeout(() => showScreen('home'), 800);
+  }
+}
+
+// ========= TOAST =========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

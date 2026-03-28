@@ -329,6 +329,21 @@
   .last-seen { font-size: 13px; color: var(--text-muted); text-align: center; }
   .last-seen strong { color: var(--ok-green); }
 
+  .followers-badge {
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
   .btn-logout {
     padding: 6px 14px;
     border-radius: 20px;
@@ -582,6 +597,7 @@
     </div>
     <div class="error-msg" id="auth-error" style="display:none"></div>
     <button class="btn-primary" id="btn-auth-submit" onclick="handleAuth()">הרשמה</button>
+    <div class="auth-switch" id="forgot-wrap" style="display:none"><button onclick="handleForgotPassword()" id="btn-forgot">שכחתי סיסמה</button></div>
     <div class="auth-switch"><span id="txt-auth-switch-q">כבר יש לך חשבון?</span> <button onclick="toggleAuthMode()" id="btn-auth-switch">כניסה</button></div>
   </div>
 
@@ -631,7 +647,10 @@
 
     <div style="margin-top:24px">
       <div class="section-header" onclick="toggleFollowers()" style="cursor:pointer;">
-        <div class="section-title" id="txt-followers-title">עוקבים אחריי</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="section-title" id="txt-followers-title">עוקבים אחריי</div>
+          <span id="followers-badge" class="followers-badge" style="display:none"></span>
+        </div>
         <span id="followers-chevron" style="color:var(--text-muted);font-size:18px;transition:transform 0.25s;display:inline-block;">&#x25B8;</span>
       </div>
       <div class="contacts-list" id="followers-list" style="display:none;"></div>
@@ -683,11 +702,12 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="firebase-config.js"></script>
 <script type="module">
 import { initializeApp }           from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  onAuthStateChanged, signOut,
+  onAuthStateChanged, signOut, sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import {
   getFirestore,
@@ -697,18 +717,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 // =========================================================
-// STEP 1: Replace these values with your Firebase project config
-// Go to Firebase Console > Project Settings > Your apps > SDK setup
-// =========================================================
-const firebaseConfig = {
-  apiKey:            "AIzaSyArYSoV_Htk8VwZcODttuKZYyliVCFhiW0",
-  authDomain:        "bseder-cde76.firebaseapp.com",
-  projectId:         "bseder-cde76",
-  storageBucket:     "bseder-cde76.firebasestorage.app",
-  messagingSenderId: "524621383351",
-  appId:             "1:524621383351:web:a816aa7344bbaa54ce6f32",
-};
-// =========================================================
+const firebaseConfig = window.FIREBASE_CONFIG;
 
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -785,6 +794,8 @@ const S = {
     errEmailInUse: 'האימייל כבר רשום, נסה להתחבר',
     errWrongPassword: 'אימייל או סיסמה שגויים',
     errUserNotFound: 'אימייל או סיסמה שגויים',
+    btnForgotPassword: 'שכחתי סיסמה',
+    toastResetSent: 'נשלח אימייל לאיפוס סיסמה ✓',
     errNameEmpty: 'אנא הזן שם',
     errUsernameTaken: 'שם המשתמש תפוס, בחר אחר',
     errGeneric: 'שגיאה, נסה שוב',
@@ -847,6 +858,8 @@ const S = {
     errEmailInUse: 'Email already registered, try logging in',
     errWrongPassword: 'Wrong email or password',
     errUserNotFound: 'Wrong email or password',
+    btnForgotPassword: 'Forgot password',
+    toastResetSent: 'Password reset email sent ✓',
     errNameEmpty: 'Please enter your name',
     errUsernameTaken: 'Username taken, choose another',
     errGeneric: 'Error, please try again',
@@ -876,6 +889,20 @@ function toggleAuthMode() {
   document.getElementById('auth-error').style.display = 'none';
 }
 
+async function handleForgotPassword() {
+  const email = document.getElementById('input-email').value.trim();
+  const errEl = document.getElementById('auth-error');
+  const s = S[lang];
+  if (!email) { showErr(errEl, s.errEmailEmpty); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    errEl.style.display = 'none';
+    showToast(s.toastResetSent);
+  } catch (e) {
+    showErr(errEl, e.code === 'auth/user-not-found' ? s.errUserNotFound : s.errGeneric);
+  }
+}
+
 function applyAuthMode() {
   const s = S[lang];
   const isSignup = authMode === 'signup';
@@ -884,6 +911,8 @@ function applyAuthMode() {
   document.getElementById('btn-auth-submit').textContent   = isSignup ? s.btnAuthSignup   : s.btnAuthLogin;
   document.getElementById('txt-auth-switch-q').textContent = isSignup ? s.authSwitchQSignup : s.authSwitchQLogin;
   document.getElementById('btn-auth-switch').textContent   = isSignup ? s.authSwitchBtnSignup : s.authSwitchBtnLogin;
+  document.getElementById('btn-forgot').textContent        = s.btnForgotPassword;
+  document.getElementById('forgot-wrap').style.display     = isSignup ? 'none' : '';
 }
 
 async function handleAuth() {
@@ -1396,10 +1425,27 @@ function renderContacts(contacts) {
   }).join('');
 }
 
+function updateFollowersBadge(followers) {
+  const badge = document.getElementById('followers-badge');
+  if (!badge) return;
+  const seenAt = Number(localStorage.getItem('followersSeenAt') || 0);
+  const newCount = (followers || []).filter(f => {
+    const t = f.addedAt ? (typeof f.addedAt.toDate === 'function' ? f.addedAt.toDate().getTime() : f.addedAt.seconds * 1000) : 0;
+    return t > seenAt;
+  }).length;
+  if (newCount > 0) {
+    badge.textContent = newCount;
+    badge.style.display = 'inline-flex';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
 function renderFollowers(followers) {
   const list = document.getElementById('followers-list');
   if (!list) return;
   const s = S[lang];
+  updateFollowersBadge(followers);
   if (!followers?.length) {
     list.innerHTML = `<div class="empty-contacts">${s.emptyFollowers}</div>`;
     return;
@@ -1506,8 +1552,13 @@ function toggleFollowers() {
   _followersOpen = !_followersOpen;
   const list     = document.getElementById('followers-list');
   const chevron  = document.getElementById('followers-chevron');
-  list.style.display   = _followersOpen ? '' : 'none';
+  list.style.display      = _followersOpen ? '' : 'none';
   chevron.style.transform = _followersOpen ? 'rotate(90deg)' : 'rotate(0deg)';
+  if (_followersOpen) {
+    localStorage.setItem('followersSeenAt', Date.now());
+    const badge = document.getElementById('followers-badge');
+    if (badge) badge.style.display = 'none';
+  }
 }
 
 // ========= LANGUAGE =========
@@ -1600,6 +1651,7 @@ window.showScreen            = showScreen;
 window.openAuth              = openAuth;
 window.toggleAuthMode        = toggleAuthMode;
 window.handleAuth            = handleAuth;
+window.handleForgotPassword  = handleForgotPassword;
 window.handleCompleteProfile = handleCompleteProfile;
 window.handleLogout          = handleLogout;
 window.handleReportOK        = handleReportOK;
